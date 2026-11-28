@@ -13,3 +13,7 @@ dist-ssr
 *.tsbuildinfo
 config.bat
 .vercel
+.env
+.env.local
+null
+

@@ -1,19 +1,40 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Award, GraduationCap, ShieldCheck, Bot, Cpu, CheckCircle2, ExternalLink, Sparkles } from 'lucide-react';
+import { Award, ShieldCheck, Bot, Cpu, CheckCircle2, ExternalLink, Plus, Pencil } from 'lucide-react';
 import { getCertifications, getProfile } from '../../lib/content';
+import type { Certification, SemesterGpa } from '../../types/content';
 
-export const SkillsSection: React.FC = () => {
+interface SkillsSectionProps {
+  certifications?: Certification[];
+  semesters?: SemesterGpa[];
+  cumulativeGpa?: string;
+  isEditMode?: boolean;
+  onAddCertification?: () => void;
+  onEditCertification?: (cert: Certification) => void;
+  onEditGpa?: () => void;
+}
+
+export const SkillsSection: React.FC<SkillsSectionProps> = ({
+  certifications: propCerts,
+  semesters: propSemesters,
+  cumulativeGpa: propCumulativeGpa,
+  isEditMode = false,
+  onAddCertification,
+  onEditCertification,
+  onEditGpa
+}) => {
   const profile = getProfile();
-  const certs = getCertifications();
+  const certs = propCerts ?? getCertifications();
+  const semesters = propSemesters ?? profile.university.semesters;
+  const cumulativeGpa = propCumulativeGpa ?? profile.university.gpa;
 
   const skillCards = [
     {
       title: 'Web3 & Smart Contract Security',
       subtitle: 'Audit-Grade EVM Protocol Architecture',
-      color: '#00F5FF',
-      glow: 'rgba(0, 245, 255, 0.25)',
-      icon: <ShieldCheck size={24} color="#00F5FF" />,
+      color: 'var(--accent)',
+      glow: 'none',
+      icon: <ShieldCheck size={22} color="var(--accent)" />,
       features: [
         'UUPS (ERC-1822) upgradeable proxies eliminating storage collisions',
         'Checks-Effects-Interactions (CEI) & OpenZeppelin reentrancy hardening',
@@ -25,9 +46,9 @@ export const SkillsSection: React.FC = () => {
     {
       title: 'Applied AI & Agentic Systems',
       subtitle: 'Multi-Agent LLM Orchestration & ML Pipelines',
-      color: '#D946EF',
-      glow: 'rgba(217, 70, 239, 0.25)',
-      icon: <Bot size={24} color="#D946EF" />,
+      color: 'var(--accent)',
+      glow: 'none',
+      icon: <Bot size={22} color="var(--accent)" />,
       features: [
         'Multi-agent pedagogical evaluation workflows (SEPICP platform)',
         'Hallucination-resistant RAG retrieval citing verified academic papers',
@@ -39,9 +60,9 @@ export const SkillsSection: React.FC = () => {
     {
       title: 'Full-Stack & Cloud Systems',
       subtitle: 'High-Throughput Reactive Web Architectures',
-      color: '#10B981',
-      glow: 'rgba(16, 185, 129, 0.25)',
-      icon: <Cpu size={24} color="#10B981" />,
+      color: 'var(--accent)',
+      glow: 'none',
+      icon: <Cpu size={22} color="var(--accent)" />,
       features: [
         'Design systems with React 19 and Meta Astryx UI layout components',
         'High-concurrency Oracle XE transactions with row-level locks',
@@ -53,50 +74,30 @@ export const SkillsSection: React.FC = () => {
   ];
 
   return (
-    <section id="skills" style={{ padding: '64px 0', position: 'relative', zIndex: 1 }}>
-      <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 20px' }}>
+    <section id="skills" style={{ padding: '64px 24px', position: 'relative', zIndex: 1 }}>
+      <div style={{ maxWidth: '1120px', margin: '0 auto' }}>
         {/* Section Header */}
-        <div style={{ textAlign: 'center', marginBottom: '48px' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '4px 12px',
-              borderRadius: '20px',
-              backgroundColor: 'rgba(217, 70, 239, 0.1)',
-              border: '1px solid rgba(217, 70, 239, 0.3)',
-              color: 'var(--cyber-magenta)',
-              fontSize: '12px',
-              fontWeight: 700,
-              fontFamily: 'monospace',
-              letterSpacing: '1px',
-              marginBottom: '12px'
-            }}
-          >
-            <Sparkles size={13} />
-            <span>CORE COMPETENCIES &amp; HONORS</span>
-          </div>
-
+        <div style={{ marginBottom: '36px' }}>
           <h2
+            className="display"
             style={{
-              fontSize: 'clamp(28px, 4vw, 42px)',
-              fontWeight: 900,
-              margin: '0 0 12px 0',
-              letterSpacing: '-1px',
-              color: 'var(--cyber-text-primary)'
+              fontSize: 'clamp(24px, 3vw, 32px)',
+              fontWeight: 700,
+              margin: '0 0 8px 0',
+              letterSpacing: '-0.02em',
+              color: 'var(--text-1)'
             }}
           >
-            Technical Arsenal &amp; <span className="text-gradient-vibrant">Academic Excellence</span>
+            Technical Capabilities
           </h2>
 
           <p
             style={{
-              fontSize: '15px',
+              fontSize: '16px',
               lineHeight: 1.6,
-              color: 'var(--cyber-text-secondary)',
-              maxWidth: '680px',
-              margin: '0 auto'
+              color: 'var(--text-2)',
+              maxWidth: '600px',
+              margin: 0
             }}
           >
             Grounded in rigorous computer science at NED University on a 100% full merit scholarship,
@@ -121,25 +122,22 @@ export const SkillsSection: React.FC = () => {
               viewport={{ once: true }}
               transition={{ duration: 0.4, delay: idx * 0.15 }}
               style={{
-                backgroundColor: 'var(--cyber-bg-card)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
-                border: `1px solid ${card.color}44`,
-                borderRadius: '20px',
-                padding: '28px',
+                backgroundColor: 'var(--bg-card)',
+                border: '1px solid var(--border)',
+                borderRadius: '12px',
+                padding: '24px',
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                boxShadow: `0 8px 30px rgba(0, 0, 0, 0.3), 0 0 20px ${card.glow}`,
-                transition: 'transform 0.3s ease, border-color 0.3s ease'
+                transition: 'transform 0.2s ease, border-color 0.2s ease'
               }}
               onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-4px)';
-                e.currentTarget.style.borderColor = card.color;
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.borderColor = 'var(--border-hover)';
               }}
               onMouseLeave={(e) => {
                 e.currentTarget.style.transform = 'translateY(0)';
-                e.currentTarget.style.borderColor = `${card.color}44`;
+                e.currentTarget.style.borderColor = 'var(--border)';
               }}
             >
               <div>
@@ -147,11 +145,11 @@ export const SkillsSection: React.FC = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '14px', marginBottom: '16px' }}>
                   <div
                     style={{
-                      width: '48px',
-                      height: '48px',
-                      borderRadius: '14px',
-                      backgroundColor: `${card.color}15`,
-                      border: `1px solid ${card.color}35`,
+                      width: '44px',
+                      height: '44px',
+                      borderRadius: '10px',
+                      backgroundColor: 'var(--accent-dim)',
+                      border: '1px solid var(--border)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
@@ -231,14 +229,11 @@ export const SkillsSection: React.FC = () => {
         <div
           id="credentials"
           style={{
-            backgroundColor: 'var(--cyber-bg-card)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            border: '1px solid rgba(245, 158, 11, 0.4)',
-            borderRadius: '20px',
-            padding: '32px',
-            marginBottom: '48px',
-            boxShadow: '0 8px 32px rgba(0, 0, 0, 0.3), 0 0 25px rgba(245, 158, 11, 0.15)'
+            backgroundColor: 'var(--bg-card)',
+            border: '1px solid var(--border)',
+            borderRadius: '12px',
+            padding: '28px',
+            marginBottom: '48px'
           }}
         >
           <div
@@ -256,38 +251,38 @@ export const SkillsSection: React.FC = () => {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: '6px',
-                    padding: '4px 12px',
-                    borderRadius: '20px',
-                    backgroundColor: 'rgba(245, 158, 11, 0.15)',
-                    border: '1px solid rgba(245, 158, 11, 0.4)',
-                    color: 'var(--cyber-amber)',
-                    fontSize: '12px',
-                    fontWeight: 700,
+                    padding: '4px 10px',
+                    borderRadius: '6px',
+                    backgroundColor: 'var(--accent-dim)',
+                    color: 'var(--accent)',
+                    fontSize: '11px',
+                    fontWeight: 600,
                     textTransform: 'uppercase',
-                    letterSpacing: '1px'
+                    letterSpacing: '0.05em'
                   }}
                 >
-                  <Award size={14} />
+                  <Award size={13} />
                   100% Merit Academic Scholarship
                 </span>
               </div>
 
               <h3
+                className="display"
                 style={{
                   margin: '0 0 6px 0',
-                  fontSize: '22px',
-                  fontWeight: 900,
-                  color: 'var(--cyber-text-primary)'
+                  fontSize: '20px',
+                  fontWeight: 700,
+                  color: 'var(--text-1)'
                 }}
               >
                 {profile.university.name}
               </h3>
 
-              <div style={{ fontSize: '14px', color: 'var(--cyber-cyan)', fontWeight: 600, marginBottom: '10px' }}>
+              <div style={{ fontSize: '14px', color: 'var(--accent)', fontWeight: 500, marginBottom: '10px' }}>
                 {profile.university.degree} &bull; {profile.university.department} ({profile.university.years})
               </div>
 
-              <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: 'var(--cyber-text-secondary)', maxWidth: '520px' }}>
+              <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: 'var(--text-2)', maxWidth: '520px' }}>
                 Awarded full 100% tuition coverage under the competitive <strong>NED Scholars</strong> initiative based on entrance performance and sustained academic excellence.
               </p>
 
@@ -301,9 +296,9 @@ export const SkillsSection: React.FC = () => {
                     alignItems: 'center',
                     gap: '6px',
                     fontSize: '12px',
-                    color: 'var(--cyber-amber)',
-                    fontFamily: 'monospace',
-                    fontWeight: 700,
+                    color: 'var(--accent)',
+                    fontFamily: 'Fira Code, monospace',
+                    fontWeight: 500,
                     textDecoration: 'none'
                   }}
                 >
@@ -322,29 +317,48 @@ export const SkillsSection: React.FC = () => {
                 border: '1px solid var(--cyber-border-subtle)'
               }}
             >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '14px' }}>
                 <span style={{ fontSize: '12px', color: 'var(--cyber-text-muted)', fontFamily: 'monospace', textTransform: 'uppercase', fontWeight: 700 }}>
                   Semester GPA Progression
                 </span>
-                <span style={{ fontSize: '12px', color: 'var(--cyber-emerald)', fontWeight: 700 }}>
-                  Cumulative GPA: 3.34
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span style={{ fontSize: '12px', color: 'var(--cyber-emerald)', fontWeight: 700 }}>
+                    Cumulative GPA: {cumulativeGpa}
+                  </span>
+                  {isEditMode && onEditGpa && (
+                    <button
+                      type="button"
+                      onClick={onEditGpa}
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: '4px',
+                        padding: '3px 8px',
+                        borderRadius: '6px',
+                        backgroundColor: 'var(--accent-dim)',
+                        border: '1px solid var(--border)',
+                        color: 'var(--accent)',
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        cursor: 'pointer'
+                      }}
+                    >
+                      <Plus size={12} />
+                      <span>Edit / Add Sem</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(4, 1fr)',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(90px, 1fr))',
                   gap: '8px',
                   textAlign: 'center'
                 }}
               >
-                {[
-                  { sem: 'Sem 1', gpa: '3.09' },
-                  { sem: 'Sem 2', gpa: '3.38' },
-                  { sem: 'Sem 3', gpa: '3.20' },
-                  { sem: 'Sem 4', gpa: '3.34' }
-                ].map((item) => (
+                {semesters.map((item) => (
                   <div
                     key={item.sem}
                     style={{
@@ -376,7 +390,7 @@ export const SkillsSection: React.FC = () => {
 
         {/* 3. Verified Industry Certifications */}
         <div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '12px', marginBottom: '20px' }}>
             <h3
               style={{
                 margin: 0,
@@ -387,9 +401,33 @@ export const SkillsSection: React.FC = () => {
             >
               Verified Industry Certifications ({certs.length})
             </h3>
-            <span style={{ fontSize: '12px', color: 'var(--cyber-text-muted)', fontFamily: 'monospace' }}>
-              ConsenSys &bull; Google &bull; DeepLearning.AI &bull; IBM
-            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <span style={{ fontSize: '12px', color: 'var(--cyber-text-muted)', fontFamily: 'monospace' }}>
+                ConsenSys &bull; Google &bull; DeepLearning.AI &bull; IBM
+              </span>
+              {isEditMode && onAddCertification && (
+                <button
+                  type="button"
+                  onClick={onAddCertification}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '5px',
+                    padding: '6px 12px',
+                    borderRadius: '8px',
+                    backgroundColor: 'var(--accent)',
+                    border: 'none',
+                    color: '#FFFFFF',
+                    fontSize: '12px',
+                    fontWeight: 600,
+                    cursor: 'pointer'
+                  }}
+                >
+                  <Plus size={14} />
+                  <span>Add Certificate</span>
+                </button>
+              )}
+            </div>
           </div>
 
           <div
@@ -400,56 +438,71 @@ export const SkillsSection: React.FC = () => {
             }}
           >
             {certs.map((cert) => {
-              const domainColor =
-                cert.domain === 'web3'
-                  ? '#00F5FF'
-                  : cert.domain === 'ai'
-                  ? '#D946EF'
-                  : cert.domain === 'data'
-                  ? '#F59E0B'
-                  : '#10B981';
-
               return (
                 <div
                   key={cert.id}
+                  className="minimal-card"
                   style={{
-                    backgroundColor: 'var(--cyber-bg-card)',
-                    borderRadius: '14px',
+                    backgroundColor: 'var(--bg-card)',
+                    borderRadius: '12px',
                     padding: '18px',
-                    border: cert.highlight ? `1px solid ${domainColor}55` : '1px solid var(--cyber-border-subtle)',
-                    boxShadow: cert.highlight ? `0 4px 16px ${domainColor}15` : 'none',
+                    border: '1px solid var(--border)',
                     display: 'flex',
                     flexDirection: 'column',
                     justifyContent: 'space-between',
-                    gap: '12px',
-                    transition: 'border-color 0.2s ease'
+                    gap: '12px'
                   }}
                 >
                   <div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px', gap: '8px' }}>
                       <span
                         style={{
                           fontSize: '11px',
-                          color: domainColor,
-                          fontWeight: 700,
+                          color: 'var(--accent)',
+                          fontWeight: 600,
                           textTransform: 'uppercase',
-                          fontFamily: 'monospace'
+                          fontFamily: 'Fira Code, monospace'
                         }}
                       >
                         {cert.issuer}
                       </span>
-                      <span style={{ fontSize: '11px', color: 'var(--cyber-text-muted)' }}>
-                        {cert.issueDate}
-                      </span>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <span style={{ fontSize: '11px', color: 'var(--text-3)' }}>
+                          {cert.issueDate}
+                        </span>
+                        {isEditMode && onEditCertification && (
+                          <button
+                            type="button"
+                            onClick={() => onEditCertification(cert)}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              gap: '3px',
+                              padding: '2px 7px',
+                              borderRadius: '5px',
+                              backgroundColor: 'var(--accent-dim)',
+                              border: '1px solid var(--border)',
+                              color: 'var(--accent)',
+                              fontSize: '11px',
+                              fontWeight: 600,
+                              cursor: 'pointer'
+                            }}
+                          >
+                            <Pencil size={11} />
+                            <span>Edit</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
 
                     <h4
+                      className="display"
                       style={{
                         margin: 0,
                         fontSize: '15px',
-                        fontWeight: 700,
-                        color: 'var(--cyber-text-primary)',
-                        lineHeight: 1.3
+                        fontWeight: 600,
+                        color: 'var(--text-1)',
+                        lineHeight: 1.35
                       }}
                     >
                       {cert.title}
@@ -465,8 +518,9 @@ export const SkillsSection: React.FC = () => {
                           padding: '2px 6px',
                           borderRadius: '4px',
                           backgroundColor: 'var(--cyber-inner-box)',
-                          color: 'var(--cyber-text-secondary)',
-                          fontFamily: 'monospace'
+                          border: '1px solid var(--border)',
+                          color: 'var(--text-2)',
+                          fontFamily: 'Fira Code, monospace'
                         }}
                       >
                         {skill}

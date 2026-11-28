@@ -10,6 +10,22 @@
     "featured": true,
     "priority": 1,
     "githubUrl": "https://github.com/afzal-iqbal",
+    "links": {
+      "github": "https://github.com/afzal-iqbal",
+      "live": null,
+      "caseStudy": null
+    },
+    "demo": {
+      "youtubeId": "",
+      "durationLabel": "1:45",
+      "thumbnailUrl": "/projects/smart-contract.jpg",
+      "description": "Walkthrough of the UUPS proxy upgrade lifecycle, storage slot layout verification, and Hardhat reentrancy test suite.",
+      "highlights": [
+        "00:00 — UUPS Proxy Architecture Overview",
+        "00:35 — Storage Gap & Collision Prevention",
+        "01:10 — Hardhat Upgrade & Security Tests"
+      ]
+    },
     "architecture": {
       "problem": "Traditional immutable smart contracts cannot patch vulnerabilities or upgrade business logic, while naive proxies introduce storage collision and delegatecall hijacking risks.",
       "solution": "Engineered a UUPS (ERC-1822) upgradeable architecture where upgrade logic resides within the implementation contract, shielded behind exclusive owner access control and Checks-Effects-Interactions reentrancy guards.",
@@ -43,6 +59,22 @@
     "featured": true,
     "priority": 2,
     "githubUrl": "https://github.com/afzal-iqbal",
+    "links": {
+      "github": "https://github.com/afzal-iqbal",
+      "live": null,
+      "caseStudy": null
+    },
+    "demo": {
+      "youtubeId": "",
+      "durationLabel": "1:52",
+      "thumbnailUrl": "/projects/sepicp-ai.jpg",
+      "description": "End-to-end walkthrough of the agentic LLM pipeline — classroom survey ingestion, peer-reviewed paper retrieval, and the faculty analytics dashboard.",
+      "highlights": [
+        "00:00 — Platform Overview & Problem",
+        "00:32 — Multi-Agent RAG Pipeline",
+        "01:12 — Faculty Analytics Dashboard"
+      ]
+    },
     "architecture": {
       "problem": "Educators often lack real-time visibility into classroom engagement degradation and struggle to translate generic feedback into evidence-backed instructional improvements.",
       "solution": "Constructed an end-to-end multi-agent pipeline using React, Django, and MySQL that ingests classroom surveys, decomposes engagement bottlenecks, and matches them to peer-reviewed pedagogical research papers.",
@@ -74,6 +106,22 @@
     "featured": true,
     "priority": 3,
     "githubUrl": "https://github.com/afzal-iqbal",
+    "links": {
+      "github": "https://github.com/afzal-iqbal",
+      "live": null,
+      "caseStudy": null
+    },
+    "demo": {
+      "youtubeId": "",
+      "durationLabel": "2:03",
+      "thumbnailUrl": "/projects/blockchain-dapp.jpg",
+      "description": "Demonstration of the off-chain agent monitoring pool states, running local fork simulations, and executing atomic arbitrage routes.",
+      "highlights": [
+        "00:00 — Agent Loop & Mempool Monitoring",
+        "00:45 — Local Fork Profitability Simulation",
+        "01:25 — Atomic Flash Loan Execution"
+      ]
+    },
     "architecture": {
       "problem": "Manual on-chain portfolio rebalancing and DeFi interactions are vulnerable to frontrunning, high slippage, and delayed human execution.",
       "solution": "Built a Python/TypeScript agent loop monitoring mempool event streams, simulating multi-hop swaps in a local fork, and broadcasting signed atomic transactions only when verified profitable.",
@@ -105,6 +153,22 @@
     "featured": false,
     "priority": 4,
     "githubUrl": "https://github.com/afzal-iqbal",
+    "links": {
+      "github": "https://github.com/afzal-iqbal",
+      "live": null,
+      "caseStudy": null
+    },
+    "demo": {
+      "youtubeId": "",
+      "durationLabel": "1:30",
+      "thumbnailUrl": "/projects/ticket-system.png",
+      "description": "Live demo of interactive SVG seat selection, concurrent booking stress test, and Oracle XE row-level locking.",
+      "highlights": [
+        "00:00 — Venue SVG Seat Map UI",
+        "00:30 — Concurrent Booking Lock Demo",
+        "01:05 — Organizer Audit Dashboard"
+      ]
+    },
     "architecture": {
       "problem": "High-demand concert and event ticketing frequently experiences race conditions, seat double-booking, and inventory desynchronization under high load.",
       "solution": "Engineered a normalized relational database schema with row-level locks and optimistic concurrency controls on Oracle XE, coordinated by an Express.js API gateway.",
@@ -132,6 +196,22 @@
     "featured": false,
     "priority": 5,
     "githubUrl": "https://github.com/afzal-iqbal",
+    "links": {
+      "github": "https://github.com/afzal-iqbal",
+      "live": null,
+      "caseStudy": null
+    },
+    "demo": {
+      "youtubeId": "",
+      "durationLabel": "1:18",
+      "thumbnailUrl": "/projects/emergency-planner.png",
+      "description": "Walkthrough of the real-time resume editor, ATS readability scoring, and instant Docx/PDF export pipeline.",
+      "highlights": [
+        "00:00 — Schema-Driven Editor",
+        "00:28 — Live ATS Parse Scoring",
+        "00:55 — Docx & PDF Export"
+      ]
+    },
     "architecture": {
       "problem": "Modern design-heavy resume builders produce graphic formats that fail automated ATS parsing filters used by Fortune 500 recruiters.",
       "solution": "Built a structured resume editor that guarantees 100% parseable output by enforcing semantic field schemas and compiling directly to standardized docx/pdf streams.",
@@ -159,6 +239,22 @@
     "featured": false,
     "priority": 6,
     "githubUrl": "https://github.com/afzal-iqbal",
+    "links": {
+      "github": "https://github.com/afzal-iqbal",
+      "live": null,
+      "caseStudy": null
+    },
+    "demo": {
+      "youtubeId": "",
+      "durationLabel": "1:24",
+      "thumbnailUrl": "/projects/web-platform.jpg",
+      "description": "Demo of the modular React analytics filters, Python Pandas pipeline, and real-time quality variance alerts.",
+      "highlights": [
+        "00:00 — Quality Pipeline Overview",
+        "00:35 — Modular Filter Controls",
+        "01:00 — Real-Time Defect Alerting"
+      ]
+    },
     "architecture": {
       "problem": "Manual review of multi-point quality evaluation logs introduced multi-day delays in flagging manufacturing defects.",
       "solution": "Developed automated Python ingestion modules paired with a modular React frontend to visualize and score quality variance in real time.",

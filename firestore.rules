@@ -1,0 +1,409 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// This security rules file assumes the following data structures
+// for the personal portfolio CMS:
+//
+// Collection: projects
+// Document ID: {projectId} (matches Project.id slug)
+// Fields:
+//   - id: string (required, 1..128 chars, immutable on update)
+//   - title: string (required, 1..200 chars)
+//   - subtitle: string (required, 0..300 chars)
+//   - summary: string (required, 1..3000 chars)
+//   - image: string (required, 0..500 chars)
+//   - domain: string (required, enum: 'web3' | 'ai' | 'convergence' | 'fullstack')
+//   - tags: list (required, max 25 items)
+//   - featured: bool (required)
+//   - priority: number (required, 0..10000)
+//   - githubUrl: string | null (optional, 0..500 chars)
+//   - liveUrl: string | null (optional, 0..500 chars)
+//   - demo: map | null (optional, keys: youtubeId, durationLabel, thumbnailUrl, description, highlights)
+//   - links: map | null (optional, keys: github, live, caseStudy)
+//   - architecture: map (required, keys: problem, solution, keyInnovations, techStack, securityOrPerfPatterns, contractOrModelType)
+//   - metrics: list | null (optional, max 20 items)
+//   - updatedAt: timestamp (optional)
+//
+// Collection: certifications
+// Document ID: {certId} (matches Certification.id slug)
+// Fields:
+//   - id: string (required, 1..128 chars, immutable on update)
+//   - title: string (required, 1..200 chars)
+//   - issuer: string (required, 1..200 chars)
+//   - issueDate: string (required, 1..64 chars)
+//   - credentialUrl: string | null (optional, valid http/https URL or empty, 0..500 chars)
+//   - domain: string (required, enum: 'ai' | 'web3' | 'data' | 'web' | 'linux')
+//   - skills: list (required, max 20 items)
+//   - highlight: bool (required)
+//   - updatedAt: timestamp (optional)
+//
+// Collection: profile
+// Document ID: {docId} (e.g., 'main')
+// Fields:
+//   - name: string (required, 1..150 chars)
+//   - title: string (required, 1..250 chars)
+//   - tagline: string (required, 1..500 chars)
+//   - university: map (required, keys: name, department, degree, years, gpa, semesters, scholarship, scholarshipUrl)
+//   - location: string (required, 1..150 chars)
+//   - socials: map (required, keys: linkedin, github, email, phone, website)
+//   - stats: list (required, max 20 items)
+//   - bio: map (required, keys: summary, web3Focus, aiFocus, fullStackFocus)
+//   - skills: list (required, max 20 items)
+//   - updatedAt: timestamp (optional)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the request is from an authenticated user
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user is the verified portfolio owner
+    function isPortfolioOwner() {
+      return isAuthenticated() &&
+        request.auth.token.email == 'afzallinkin@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    // Check if the authenticated user owns a user-scoped document
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure UID field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist on the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Validate that the document contains only allowed fields
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate that specified immutable fields have not changed on update
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    // Validate string length bounds on a value
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // Validate optional string or null value
+    function isOptionalBoundedString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        data[field] == null ||
+        isBoundedString(data[field], minLen, maxLen);
+    }
+
+    // Validate URL format (must start with https:// or http://)
+    function isValidUrl(url) {
+      return url is string &&
+        url.size() <= 500 &&
+        (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    // Validate optional URL (absent, null, empty string, or valid http/https URL)
+    function isOptionalUrl(data, field) {
+      return !(field in data) ||
+        data[field] == null ||
+        data[field] == '' ||
+        isValidUrl(data[field]);
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() <= 254 &&
+        email.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    // Validate list type and max size
+    function isValidList(listVal, maxSize) {
+      return listVal is list && listVal.size() <= maxSize;
+    }
+
+    // Validate optional timestamp field
+    function isOptionalTimestamp(data, field) {
+      return !(field in data) || data[field] is timestamp;
+    }
+
+    // ===============================================================
+    // Domain Validators (Used in BOTH create and update)
+    // ===============================================================
+
+    function isValidProjectArchitecture(arch) {
+      return arch is map &&
+        arch.keys().hasOnly([
+          'problem',
+          'solution',
+          'keyInnovations',
+          'techStack',
+          'securityOrPerfPatterns',
+          'contractOrModelType'
+        ]) &&
+        arch.keys().hasAll(['problem', 'solution', 'keyInnovations', 'techStack']) &&
+        isBoundedString(arch.problem, 0, 5000) &&
+        isBoundedString(arch.solution, 0, 5000) &&
+        isValidList(arch.keyInnovations, 20) &&
+        isValidList(arch.techStack, 30) &&
+        (!('securityOrPerfPatterns' in arch) || arch.securityOrPerfPatterns == null || isValidList(arch.securityOrPerfPatterns, 20)) &&
+        isOptionalBoundedString(arch, 'contractOrModelType', 0, 300);
+    }
+
+    function isValidProjectDemo(demo) {
+      return demo is map &&
+        demo.keys().hasOnly([
+          'youtubeId',
+          'durationLabel',
+          'thumbnailUrl',
+          'description',
+          'highlights'
+        ]) &&
+        demo.keys().hasAll(['youtubeId', 'durationLabel', 'description', 'highlights']) &&
+        isBoundedString(demo.youtubeId, 0, 100) &&
+        isBoundedString(demo.durationLabel, 0, 50) &&
+        isOptionalBoundedString(demo, 'thumbnailUrl', 0, 500) &&
+        isBoundedString(demo.description, 0, 2000) &&
+        isValidList(demo.highlights, 30);
+    }
+
+    function isValidProjectLinks(links) {
+      return links is map &&
+        links.keys().hasOnly(['github', 'live', 'caseStudy']) &&
+        isOptionalUrl(links, 'github') &&
+        isOptionalUrl(links, 'live') &&
+        isOptionalUrl(links, 'caseStudy');
+    }
+
+    function isValidProject(data) {
+      return hasOnlyAllowedFields([
+          'id',
+          'title',
+          'subtitle',
+          'summary',
+          'image',
+          'domain',
+          'tags',
+          'featured',
+          'priority',
+          'githubUrl',
+          'liveUrl',
+          'demo',
+          'links',
+          'architecture',
+          'metrics',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'title',
+          'subtitle',
+          'summary',
+          'image',
+          'domain',
+          'tags',
+          'featured',
+          'priority',
+          'architecture'
+        ]) &&
+        isBoundedString(data.id, 1, 128) &&
+        isBoundedString(data.title, 1, 200) &&
+        isBoundedString(data.subtitle, 0, 300) &&
+        isBoundedString(data.summary, 1, 3000) &&
+        isBoundedString(data.image, 0, 500) &&
+        data.domain in ['web3', 'ai', 'convergence', 'fullstack'] &&
+        isValidList(data.tags, 25) &&
+        data.featured is bool &&
+        data.priority is number && data.priority >= 0 && data.priority <= 10000 &&
+        isOptionalUrl(data, 'githubUrl') &&
+        isOptionalUrl(data, 'liveUrl') &&
+        (!('demo' in data) || data.demo == null || isValidProjectDemo(data.demo)) &&
+        (!('links' in data) || data.links == null || isValidProjectLinks(data.links)) &&
+        isValidProjectArchitecture(data.architecture) &&
+        (!('metrics' in data) || data.metrics == null || isValidList(data.metrics, 20)) &&
+        isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidCertification(data) {
+      return hasOnlyAllowedFields([
+          'id',
+          'title',
+          'issuer',
+          'issueDate',
+          'credentialUrl',
+          'domain',
+          'skills',
+          'highlight',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'id',
+          'title',
+          'issuer',
+          'issueDate',
+          'domain',
+          'skills',
+          'highlight'
+        ]) &&
+        isBoundedString(data.id, 1, 128) &&
+        isBoundedString(data.title, 1, 200) &&
+        isBoundedString(data.issuer, 1, 200) &&
+        isBoundedString(data.issueDate, 1, 64) &&
+        isOptionalUrl(data, 'credentialUrl') &&
+        data.domain in ['ai', 'web3', 'data', 'web', 'linux'] &&
+        isValidList(data.skills, 20) &&
+        data.highlight is bool &&
+        isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    function isValidUniversity(univ) {
+      return univ is map &&
+        univ.keys().hasOnly([
+          'name',
+          'department',
+          'degree',
+          'years',
+          'gpa',
+          'semesters',
+          'scholarship',
+          'scholarshipUrl'
+        ]) &&
+        univ.keys().hasAll([
+          'name',
+          'department',
+          'degree',
+          'years',
+          'gpa',
+          'semesters',
+          'scholarship',
+          'scholarshipUrl'
+        ]) &&
+        isBoundedString(univ.name, 1, 200) &&
+        isBoundedString(univ.department, 1, 200) &&
+        isBoundedString(univ.degree, 1, 200) &&
+        isBoundedString(univ.years, 1, 50) &&
+        isBoundedString(univ.gpa, 1, 20) &&
+        isValidList(univ.semesters, 20) &&
+        isBoundedString(univ.scholarship, 0, 300) &&
+        isOptionalUrl(univ, 'scholarshipUrl');
+    }
+
+    function isValidSocials(socials) {
+      return socials is map &&
+        socials.keys().hasOnly(['linkedin', 'github', 'email', 'phone', 'website']) &&
+        socials.keys().hasAll(['linkedin', 'github', 'email']) &&
+        isValidUrl(socials.linkedin) &&
+        isValidUrl(socials.github) &&
+        isValidEmail(socials.email) &&
+        isOptionalBoundedString(socials, 'phone', 0, 40) &&
+        isOptionalUrl(socials, 'website');
+    }
+
+    function isValidBio(bio) {
+      return bio is map &&
+        bio.keys().hasOnly(['summary', 'web3Focus', 'aiFocus', 'fullStackFocus']) &&
+        bio.keys().hasAll(['summary', 'web3Focus', 'aiFocus', 'fullStackFocus']) &&
+        isBoundedString(bio.summary, 1, 2000) &&
+        isBoundedString(bio.web3Focus, 1, 2000) &&
+        isBoundedString(bio.aiFocus, 1, 2000) &&
+        isBoundedString(bio.fullStackFocus, 1, 2000);
+    }
+
+    function isValidProfile(data) {
+      return hasOnlyAllowedFields([
+          'name',
+          'title',
+          'tagline',
+          'university',
+          'location',
+          'socials',
+          'stats',
+          'bio',
+          'skills',
+          'updatedAt'
+        ]) &&
+        hasRequiredFields([
+          'name',
+          'title',
+          'tagline',
+          'university',
+          'location',
+          'socials',
+          'stats',
+          'bio',
+          'skills'
+        ]) &&
+        isBoundedString(data.name, 1, 150) &&
+        isBoundedString(data.title, 1, 250) &&
+        isBoundedString(data.tagline, 1, 500) &&
+        isValidUniversity(data.university) &&
+        isBoundedString(data.location, 1, 150) &&
+        isValidSocials(data.socials) &&
+        isValidList(data.stats, 20) &&
+        isValidBio(data.bio) &&
+        isValidList(data.skills, 20) &&
+        isOptionalTimestamp(data, 'updatedAt');
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Public portfolio projects; writes restricted to verified owner
+    match /projects/{projectId} {
+      allow read: if true;
+      allow create: if isPortfolioOwner() && isValidProject(request.resource.data);
+      allow update: if isPortfolioOwner() &&
+        isValidProject(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if isPortfolioOwner();
+    }
+
+    // Public portfolio certifications; writes restricted to verified owner
+    match /certifications/{certId} {
+      allow read: if true;
+      allow create: if isPortfolioOwner() && isValidCertification(request.resource.data);
+      allow update: if isPortfolioOwner() &&
+        isValidCertification(request.resource.data) &&
+        areImmutableFieldsUnchanged(['id']);
+      allow delete: if isPortfolioOwner();
+    }
+
+    // Public portfolio profile (e.g., profile/main); writes restricted to verified owner
+    match /profile/{docId} {
+      allow read: if true;
+      allow create: if isPortfolioOwner() && isValidProfile(request.resource.data);
+      allow update: if isPortfolioOwner() && isValidProfile(request.resource.data);
+      allow delete: if isPortfolioOwner();
+    }
+
+    // Default deny-all rule for any other collections or paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

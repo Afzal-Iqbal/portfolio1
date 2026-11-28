@@ -28,9 +28,9 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
   const getDomainColor = () => {
     switch (project.domain) {
       case 'web3':
-        return '#00F5FF';
+        return 'var(--accent)';
       case 'ai':
-        return '#D946EF';
+        return 'var(--accent)';
       case 'convergence':
         return '#10B981';
       default:
@@ -382,13 +382,12 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
                     alignItems: 'center',
                     gap: '8px',
                     padding: '9px 18px',
-                    borderRadius: '10px',
-                    background: 'linear-gradient(135deg, #00F5FF 0%, #D946EF 100%)',
-                    color: '#0B0F19',
-                    fontWeight: 700,
+                    borderRadius: '8px',
+                    backgroundColor: 'var(--accent)',
+                    color: '#FFFFFF',
+                    fontWeight: 600,
                     fontSize: '13px',
-                    textDecoration: 'none',
-                    boxShadow: '0 4px 14px rgba(0, 245, 255, 0.3)'
+                    textDecoration: 'none'
                   }}
                 >
                   <span>Live Demo</span>

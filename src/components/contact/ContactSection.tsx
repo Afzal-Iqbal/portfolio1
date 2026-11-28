@@ -32,42 +32,22 @@ export const ContactSection: React.FC = () => {
   };
 
   return (
-    <section id="contact" style={{ padding: '64px 0 96px 0', position: 'relative', zIndex: 1 }}>
-      <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 20px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '40px', alignItems: 'start' }}>
+    <section id="contact" style={{ padding: '64px 24px 88px 24px', position: 'relative', zIndex: 1 }}>
+      <div style={{ maxWidth: '1120px', margin: '0 auto' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '40px', alignItems: 'start' }}>
           {/* Left Column: Direct Outreach & Verified Channels */}
           <div>
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '4px 12px',
-                borderRadius: '20px',
-                backgroundColor: 'rgba(0, 245, 255, 0.1)',
-                border: '1px solid rgba(0, 245, 255, 0.3)',
-                color: 'var(--cyber-cyan)',
-                fontSize: '12px',
-                fontWeight: 700,
-                fontFamily: 'monospace',
-                letterSpacing: '1px',
-                marginBottom: '14px'
-              }}
-            >
-              <MessageSquare size={13} />
-              <span>DIRECT CHANNELS</span>
-            </div>
-
             <h2
+              className="display"
               style={{
-                fontSize: 'clamp(28px, 4vw, 42px)',
-                fontWeight: 900,
-                color: 'var(--cyber-text-primary)',
-                margin: '0 0 14px 0',
-                letterSpacing: '-1px'
+                fontSize: 'clamp(24px, 3vw, 32px)',
+                fontWeight: 700,
+                color: 'var(--text-1)',
+                margin: '0 0 12px 0',
+                letterSpacing: '-0.02em'
               }}
             >
-              Let's Build Something <span className="text-gradient-vibrant">Exceptional</span>
+              Get in Touch
             </h2>
 
             <p style={{ fontSize: '15px', color: 'var(--cyber-text-secondary)', margin: '0 0 28px 0', lineHeight: 1.65, maxWidth: '540px' }}>
@@ -442,23 +422,20 @@ export const ContactSection: React.FC = () => {
                     justifyContent: 'center',
                     gap: '8px',
                     padding: '13px 24px',
-                    borderRadius: '10px',
-                    background: 'linear-gradient(135deg, #00F5FF 0%, #D946EF 100%)',
-                    color: '#0B0F19',
+                    borderRadius: '8px',
+                    backgroundColor: 'var(--accent)',
+                    color: '#FFFFFF',
                     fontSize: '14px',
-                    fontWeight: 700,
+                    fontWeight: 600,
                     border: 'none',
                     cursor: 'pointer',
-                    boxShadow: '0 4px 18px rgba(0, 245, 255, 0.35)',
-                    transition: 'all 0.2s ease'
+                    transition: 'opacity 0.15s ease'
                   }}
                   onMouseEnter={(e) => {
-                    e.currentTarget.style.transform = 'translateY(-2px)';
-                    e.currentTarget.style.boxShadow = '0 6px 24px rgba(0, 245, 255, 0.45)';
+                    e.currentTarget.style.opacity = '0.9';
                   }}
                   onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = 'translateY(0)';
-                    e.currentTarget.style.boxShadow = '0 4px 18px rgba(0, 245, 255, 0.35)';
+                    e.currentTarget.style.opacity = '1';
                   }}
                 >
                   <Send size={15} />

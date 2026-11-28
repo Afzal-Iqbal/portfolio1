@@ -7,7 +7,13 @@
     "department": "Computer Science & Information Technology",
     "degree": "Bachelor of Science in Computer Science",
     "years": "2024 - 2028",
-    "gpa": "3.34 (Above Average / Sem 4)",
+    "gpa": "3.34",
+    "semesters": [
+      { "sem": "Sem 1", "gpa": "3.09" },
+      { "sem": "Sem 2", "gpa": "3.38" },
+      { "sem": "Sem 3", "gpa": "3.20" },
+      { "sem": "Sem 4", "gpa": "3.34" }
+    ],
     "scholarship": "Full Merit-Based Academic Scholarship — NED SCHOLARS",
     "scholarshipUrl": "https://nedscholars.org"
   },

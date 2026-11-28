@@ -8,6 +8,11 @@ export interface SocialLinks {
   website?: string;
 }
 
+export interface SemesterGpa {
+  sem: string;
+  gpa: string;
+}
+
 export interface ProfileData {
   name: string;
   title: string;
@@ -18,6 +23,7 @@ export interface ProfileData {
     degree: string;
     years: string;
     gpa: string;
+    semesters: SemesterGpa[];
     scholarship: string;
     scholarshipUrl: string;
   };
@@ -50,6 +56,20 @@ export interface ProjectArchitecture {
   contractOrModelType?: string;
 }
 
+export interface ProjectDemo {
+  youtubeId: string;
+  durationLabel: string;
+  thumbnailUrl?: string | null;
+  description: string;
+  highlights: string[];
+}
+
+export interface ProjectLinks {
+  github?: string | null;
+  live?: string | null;
+  caseStudy?: string | null;
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -62,6 +82,8 @@ export interface Project {
   priority: number;
   githubUrl?: string;
   liveUrl?: string;
+  demo?: ProjectDemo;
+  links?: ProjectLinks;
   architecture: ProjectArchitecture;
   metrics?: {
     label: string;

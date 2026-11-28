@@ -1,20 +1,29 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Layers, Shield, Brain, Sparkles, Terminal } from 'lucide-react';
-import { getProjects } from '../../lib/content';
+import { Link } from 'react-router-dom';
+import { Play, Plus } from 'lucide-react';
 import { ProjectCard } from './ProjectCard';
 import { ProjectDetailModal } from './ProjectDetailModal';
 import type { Project } from '../../types/content';
 
 type FilterType = 'all' | 'web3' | 'ai' | 'fullstack';
 
-export const ProjectGrid: React.FC = () => {
+interface ProjectGridProps {
+  projects: Project[];
+  isEditMode?: boolean;
+  onEditProject?: (project: Project) => void;
+  onAddProject?: () => void;
+}
+
+export const ProjectGrid: React.FC<ProjectGridProps> = ({
+  projects,
+  isEditMode = false,
+  onEditProject,
+  onAddProject
+}) => {
   const [filter, setFilter] = useState<FilterType>('all');
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
-  const allProjects = getProjects();
-
-  const filteredProjects = allProjects.filter((p) => {
+  const filteredProjects = projects.filter((p) => {
     if (filter === 'all') return true;
     if (filter === 'web3') return p.domain === 'web3' || p.domain === 'convergence';
     if (filter === 'ai') return p.domain === 'ai' || p.domain === 'convergence';
@@ -22,93 +31,113 @@ export const ProjectGrid: React.FC = () => {
     return true;
   });
 
-  const filterTabs: { id: FilterType; label: string; count: number; icon: React.ReactNode }[] = [
-    {
-      id: 'all',
-      label: 'All Projects',
-      count: allProjects.length,
-      icon: <Layers size={13} />
-    },
+  const filterTabs: { id: FilterType; label: string; count: number }[] = [
+    { id: 'all', label: 'All', count: projects.length },
     {
       id: 'web3',
-      label: 'Web3 & Blockchain',
-      count: allProjects.filter((p) => p.domain === 'web3' || p.domain === 'convergence').length,
-      icon: <Shield size={13} />
+      label: 'Web3',
+      count: projects.filter((p) => p.domain === 'web3' || p.domain === 'convergence').length
     },
     {
       id: 'ai',
-      label: 'Applied AI & ML',
-      count: allProjects.filter((p) => p.domain === 'ai' || p.domain === 'convergence').length,
-      icon: <Brain size={13} />
+      label: 'AI / LLM',
+      count: projects.filter((p) => p.domain === 'ai' || p.domain === 'convergence').length
     },
     {
       id: 'fullstack',
-      label: 'Full-Stack Systems',
-      count: allProjects.filter((p) => p.domain === 'fullstack').length,
-      icon: <Terminal size={13} />
+      label: 'Full-Stack',
+      count: projects.filter((p) => p.domain === 'fullstack').length
     }
   ];
 
   return (
-    <section id="projects" style={{ padding: '64px 0', position: 'relative', zIndex: 1 }}>
-      <div style={{ maxWidth: '1280px', margin: '0 auto', padding: '0 20px' }}>
-        {/* Section Header */}
-        <div style={{ textAlign: 'center', marginBottom: '36px' }}>
-          <div
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '4px 12px',
-              borderRadius: '20px',
-              backgroundColor: 'rgba(0, 245, 255, 0.08)',
-              border: '1px solid rgba(0, 245, 255, 0.25)',
-              color: 'var(--cyber-cyan)',
-              fontSize: '12px',
-              fontWeight: 700,
-              fontFamily: 'monospace',
-              letterSpacing: '1px',
-              marginBottom: '12px'
-            }}
-          >
-            <Sparkles size={13} />
-            <span>PORTFOLIO SHOWCASE</span>
-          </div>
-
-          <h2
-            style={{
-              fontSize: 'clamp(28px, 4vw, 42px)',
-              fontWeight: 900,
-              margin: '0 0 12px 0',
-              letterSpacing: '-1px',
-              color: 'var(--cyber-text-primary)'
-            }}
-          >
-            Featured <span className="text-gradient-vibrant">Engineering Projects</span>
-          </h2>
-
-          <p
-            style={{
-              fontSize: '15px',
-              lineHeight: 1.6,
-              color: 'var(--cyber-text-secondary)',
-              maxWidth: '680px',
-              margin: '0 auto'
-            }}
-          >
-            Production-grade Web3 smart contracts, agentic AI pipelines, and high-concurrency systems.
-            Click any card to inspect full system architecture, security invariants, and performance metrics.
-          </p>
-        </div>
-
-        {/* Filter Navigation Tabs */}
+    <section id="projects" style={{ padding: '48px 24px 64px 24px', position: 'relative', zIndex: 1 }}>
+      <div style={{ maxWidth: '1120px', margin: '0 auto' }}>
+        {/* Clean Section Header */}
         <div
           style={{
             display: 'flex',
             flexWrap: 'wrap',
-            justifyContent: 'center',
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            gap: '16px',
+            marginBottom: '28px'
+          }}
+        >
+          <div>
+            <h2
+              className="display"
+              style={{
+                fontSize: 'clamp(24px, 3vw, 32px)',
+                fontWeight: 700,
+                margin: '0 0 8px 0',
+                letterSpacing: '-0.02em',
+                color: 'var(--text-1)'
+              }}
+            >
+              Selected Projects
+            </h2>
+            <p
+              style={{
+                fontSize: '16px',
+                lineHeight: 1.6,
+                color: 'var(--text-2)',
+                margin: 0,
+                maxWidth: '540px'
+              }}
+            >
+              Production smart contracts, agentic AI pipelines, and full-stack systems.
+            </p>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            {isEditMode && onAddProject && (
+              <button
+                type="button"
+                onClick={onAddProject}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '5px',
+                  padding: '6px 12px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--accent)',
+                  border: 'none',
+                  color: '#FFFFFF',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  cursor: 'pointer'
+                }}
+              >
+                <Plus size={14} />
+                <span>Add Project</span>
+              </button>
+            )}
+            <Link
+              to="/demos"
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                fontSize: '13px',
+                fontWeight: 600,
+                color: 'var(--accent)',
+                textDecoration: 'none'
+              }}
+            >
+              <Play size={13} />
+              <span>Open Demo Portal →</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Minimal Filter Tabs */}
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
             gap: '8px',
-            marginBottom: '40px'
+            marginBottom: '28px'
           }}
         >
           {filterTabs.map((tab) => {
@@ -120,65 +149,44 @@ export const ProjectGrid: React.FC = () => {
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '7px',
-                  padding: '8px 16px',
-                  borderRadius: '12px',
+                  gap: '6px',
+                  padding: '6px 12px',
+                  borderRadius: '6px',
                   fontSize: '13px',
-                  fontWeight: 600,
+                  fontWeight: 500,
                   cursor: 'pointer',
-                  border: isActive ? '1px solid var(--cyber-cyan)' : '1px solid var(--cyber-border-subtle)',
-                  backgroundColor: isActive ? 'rgba(0, 245, 255, 0.12)' : 'var(--cyber-inner-box)',
-                  color: isActive ? 'var(--cyber-cyan)' : 'var(--cyber-text-secondary)',
-                  boxShadow: isActive ? '0 0 15px rgba(0, 245, 255, 0.2)' : 'none',
-                  transition: 'all 0.2s ease'
+                  border: isActive ? '1px solid var(--accent)' : '1px solid var(--border)',
+                  backgroundColor: isActive ? 'var(--accent-dim)' : 'transparent',
+                  color: isActive ? 'var(--accent)' : 'var(--text-2)',
+                  transition: 'all 0.15s ease'
                 }}
               >
-                {tab.icon}
                 <span>{tab.label}</span>
-                <span
-                  style={{
-                    fontSize: '11px',
-                    padding: '1px 6px',
-                    borderRadius: '10px',
-                    backgroundColor: isActive ? 'rgba(0, 245, 255, 0.25)' : 'rgba(255, 255, 255, 0.08)',
-                    color: isActive ? '#FFFFFF' : 'var(--cyber-text-muted)'
-                  }}
-                >
-                  {tab.count}
-                </span>
+                <span style={{ fontSize: '11px', opacity: 0.7 }}>{tab.count}</span>
               </button>
             );
           })}
         </div>
 
-        {/* Projects Animated Grid */}
-        <motion.div
-          layout
+        {/* 2-Column Responsive Grid */}
+        <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
-            gap: '28px',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 460px), 1fr))',
+            gap: '20px',
             width: '100%'
           }}
         >
-          <AnimatePresence>
-            {filteredProjects.map((project) => (
-              <motion.div
-                key={project.id}
-                layout
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.3 }}
-              >
-                <ProjectCard
-                  project={project}
-                  onSelectProject={(p) => setSelectedProject(p)}
-                />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </motion.div>
+          {filteredProjects.map((project) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              onSelectProject={(p) => setSelectedProject(p)}
+              isEditMode={isEditMode}
+              onEditProject={onEditProject}
+            />
+          ))}
+        </div>
       </div>
 
       {/* Architecture Detail Modal */}

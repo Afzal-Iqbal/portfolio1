@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Github, ExternalLink, FileText, Pencil, Video } from 'lucide-react';
 import type { Project } from '../../types/content';
-import { extractYouTubeId } from '../../utils/youtube';
+import { resolveDemoMedia } from '../../utils/youtube';
 
 interface DemoPlayerProps {
   projects: Project[];
@@ -55,9 +55,9 @@ export const DemoPlayer: React.FC<DemoPlayerProps> = ({
     );
   }
 
-  const youtubeId = extractYouTubeId(project.demo?.youtubeId || '');
+  const media = resolveDemoMedia(project.demo?.youtubeId || '');
+  const hasVideo = media.kind !== 'none';
   const githubHref = project.links?.github || project.githubUrl;
-  const liveHref = project.links?.live || project.liveUrl;
   const caseStudyHref = project.links?.caseStudy;
 
   return (
@@ -119,7 +119,7 @@ export const DemoPlayer: React.FC<DemoPlayerProps> = ({
         )}
       </div>
 
-      {/* 16:9 YouTube Privacy-Enhanced Embed */}
+      {/* 16:9 Instant Unstoppable Loop Player */}
       <div
         style={{
           width: '100%',
@@ -131,19 +131,36 @@ export const DemoPlayer: React.FC<DemoPlayerProps> = ({
           marginBottom: '28px'
         }}
       >
-        {youtubeId ? (
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&modestbranding=1`}
-            title={project.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowFullScreen
-            style={{
-              width: '100%',
-              height: '100%',
-              border: 'none',
-              display: 'block'
-            }}
-          />
+        {hasVideo ? (
+          media.kind === 'video' ? (
+            <video
+              src={media.getEmbedUrl({ autoplay: true, mute: true, loop: true, controls: true })}
+              autoPlay
+              muted
+              loop
+              controls
+              playsInline
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                display: 'block'
+              }}
+            />
+          ) : (
+            <iframe
+              src={media.getEmbedUrl({ autoplay: true, mute: true, loop: true, controls: true })}
+              title={project.title}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowFullScreen
+              style={{
+                width: '100%',
+                height: '100%',
+                border: 'none',
+                display: 'block'
+              }}
+            />
+          )
         ) : (
           <div
             style={{
@@ -173,13 +190,11 @@ export const DemoPlayer: React.FC<DemoPlayerProps> = ({
               <Video size={22} />
             </div>
             <div>
-              <p style={{ margin: '0 0 6px 0', fontSize: '15px', fontWeight: 600, color: 'var(--text-1)' }}>
-                Unlisted YouTube Demo Not Yet Linked
+              <p style={{ margin: '0 0 6px 0', fontSize: '16px', fontWeight: 600, color: 'var(--text-1)' }}>
+                Demo Video Coming Soon
               </p>
-              <p style={{ margin: 0, fontSize: '13px', color: 'var(--text-2)', maxWidth: '460px' }}>
-                Upload your 1–2 min walkthrough to YouTube as Unlisted, then add the video URL or ID via{' '}
-                <code style={{ color: 'var(--accent)' }}>?edit=1</code> or{' '}
-                <code style={{ color: 'var(--accent)' }}>src/content/projects.json</code>.
+              <p style={{ margin: 0, fontSize: '14px', color: 'var(--text-2)', maxWidth: '460px' }}>
+                No walkthrough video has been linked for this project yet. Add a YouTube, Drive, Loom, or MP4 link in <code style={{ color: 'var(--accent)' }}>/admin</code>.
               </p>
             </div>
           </div>
@@ -273,28 +288,24 @@ export const DemoPlayer: React.FC<DemoPlayerProps> = ({
             <span>GitHub Repository</span>
           </a>
         )}
-        {liveHref && (
-          <a
-            href={liveHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '7px',
-              padding: '9px 14px',
-              borderRadius: '8px',
-              backgroundColor: 'var(--accent)',
-              color: '#FFFFFF',
-              fontSize: '13px',
-              fontWeight: 600,
-              textDecoration: 'none'
-            }}
-          >
-            <ExternalLink size={15} />
-            <span>Live Application</span>
-          </a>
-        )}
+        <Link
+          to={`/demos/${project.id}/live`}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            padding: '9px 14px',
+            borderRadius: '8px',
+            backgroundColor: 'var(--accent)',
+            color: '#FFFFFF',
+            fontSize: '13px',
+            fontWeight: 600,
+            textDecoration: 'none'
+          }}
+        >
+          <ExternalLink size={15} />
+          <span>Live Demo Preview</span>
+        </Link>
         {caseStudyHref && (
           <a
             href={caseStudyHref}

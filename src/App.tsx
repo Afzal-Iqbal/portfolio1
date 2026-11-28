@@ -10,6 +10,7 @@ import { ContactSection } from './components/contact/ContactSection';
 import { Footer } from './components/navigation/Footer';
 import { DemosPage } from './components/demos/DemosPage';
 import { DemoPlayer } from './components/demos/DemoPlayer';
+import { LivePreviewPage } from './components/demos/LivePreviewPage';
 import { AdminPage } from './components/admin/AdminPage';
 import { usePortfolioData } from './hooks/usePortfolioData';
 
@@ -38,7 +39,7 @@ function AppContent() {
       <Navbar />
 
       {/* Route Views with Subtle Transitions (Public routes are strictly read-only) */}
-      <main style={{ position: 'relative', zIndex: 1 }}>
+      <main style={{ position: 'relative', zIndex: 1, flex: 1 }}>
         <AnimatePresence mode="wait">
           <motion.div
             key={location.pathname}
@@ -65,6 +66,7 @@ function AppContent() {
               />
               <Route path="/demos" element={<DemosPage projects={projects} />} />
               <Route path="/demos/:id" element={<DemoPlayer projects={projects} />} />
+              <Route path="/demos/:id/live" element={<LivePreviewPage projects={projects} />} />
               <Route
                 path="/admin"
                 element={

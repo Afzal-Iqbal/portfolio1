@@ -1,6 +1,8 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Github, ExternalLink, ShieldCheck, Cpu, Lock, CheckCircle2, Award } from 'lucide-react';
+import { X, Github, ExternalLink, Play, Check } from 'lucide-react';
 import type { Project } from '../../types/content';
 
 interface ProjectDetailModalProps {
@@ -25,33 +27,17 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
 
   if (!project) return null;
 
-  const getDomainColor = () => {
-    switch (project.domain) {
-      case 'web3':
-        return 'var(--accent)';
-      case 'ai':
-        return 'var(--accent)';
-      case 'convergence':
-        return '#10B981';
-      default:
-        return '#38BDF8';
-    }
-  };
+  const githubHref = project.links?.github || project.githubUrl;
 
-  const domainColor = getDomainColor();
-
-  return (
+  return createPortal(
     <AnimatePresence>
       <div
         style={{
           position: 'fixed',
-          top: 0,
-          left: 0,
-          right: 0,
-          bottom: 0,
-          backgroundColor: 'rgba(5, 8, 16, 0.85)',
-          backdropFilter: 'blur(8px)',
-          WebkitBackdropFilter: 'blur(8px)',
+          inset: 0,
+          backgroundColor: 'rgba(15, 23, 42, 0.55)',
+          backdropFilter: 'blur(6px)',
+          WebkitBackdropFilter: 'blur(6px)',
           zIndex: 1000,
           display: 'flex',
           alignItems: 'center',
@@ -61,138 +47,102 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
         onClick={onClose}
       >
         <motion.div
-          initial={{ opacity: 0, scale: 0.94, y: 20 }}
+          role="dialog"
+          aria-modal="true"
+          initial={{ opacity: 0, scale: 0.96, y: 12 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.94, y: 20 }}
-          transition={{ duration: 0.25, ease: 'easeOut' }}
+          exit={{ opacity: 0, scale: 0.96, y: 12 }}
+          transition={{ duration: 0.18, ease: 'easeOut' }}
           onClick={(e) => e.stopPropagation()}
           style={{
             position: 'relative',
             width: '100%',
-            maxWidth: '780px',
-            maxHeight: '90vh',
-            backgroundColor: 'var(--cyber-bg-card)',
-            border: `1px solid ${domainColor}55`,
-            borderRadius: '20px',
-            boxShadow: `0 20px 60px rgba(0, 0, 0, 0.6), 0 0 30px ${domainColor}25`,
+            maxWidth: '720px',
+            maxHeight: '88vh',
+            backgroundColor: 'var(--bg-card)',
+            border: '1px solid var(--border)',
+            borderRadius: '16px',
+            boxShadow: '0 24px 64px rgba(0, 0, 0, 0.25)',
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden'
           }}
         >
-          {/* Header Image Banner with Close Button */}
-          <div style={{ position: 'relative', width: '100%', height: '240px', backgroundColor: '#0A0D14', overflow: 'hidden' }}>
-            <img
-              src={project.image}
-              alt={project.title}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover'
-              }}
-            />
-            <div
-              style={{
-                position: 'absolute',
-                top: 0,
-                left: 0,
-                right: 0,
-                bottom: 0,
-                background: 'linear-gradient(180deg, rgba(11, 15, 25, 0.2) 0%, rgba(11, 15, 25, 0.92) 100%)'
-              }}
-            />
-
-            {/* Close Button */}
-            <button
-              onClick={onClose}
-              style={{
-                position: 'absolute',
-                top: '16px',
-                right: '16px',
-                width: '36px',
-                height: '36px',
-                borderRadius: '50%',
-                backgroundColor: 'rgba(11, 15, 25, 0.8)',
-                border: '1px solid rgba(255, 255, 255, 0.2)',
-                color: '#fff',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                zIndex: 2
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(239, 68, 68, 0.8)';
-                e.currentTarget.style.borderColor = 'rgba(239, 68, 68, 1)';
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.backgroundColor = 'rgba(11, 15, 25, 0.8)';
-                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)';
-              }}
-              aria-label="Close modal"
-            >
-              <X size={18} />
-            </button>
-
-            {/* Domain & Title Overlay */}
-            <div
-              style={{
-                position: 'absolute',
-                bottom: '16px',
-                left: '24px',
-                right: '24px'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '6px' }}>
+          {/* Minimalist Editorial Header */}
+          <div
+            style={{
+              padding: '22px 24px 18px 24px',
+              borderBottom: '1px solid var(--border)',
+              display: 'flex',
+              alignItems: 'flex-start',
+              justifyContent: 'space-between',
+              gap: '16px'
+            }}
+          >
+            <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '8px', flexWrap: 'wrap' }}>
                 <span
                   style={{
                     fontSize: '11px',
-                    fontFamily: 'monospace',
+                    fontFamily: 'Fira Code, monospace',
                     textTransform: 'uppercase',
-                    letterSpacing: '1px',
-                    padding: '3px 10px',
-                    borderRadius: '12px',
-                    backgroundColor: `${domainColor}22`,
-                    border: `1px solid ${domainColor}66`,
-                    color: domainColor,
-                    fontWeight: 700
+                    letterSpacing: '0.05em',
+                    padding: '3px 9px',
+                    borderRadius: '6px',
+                    backgroundColor: 'var(--accent-dim)',
+                    color: 'var(--accent)',
+                    fontWeight: 600
                   }}
                 >
                   {project.domain}
                 </span>
-
                 {project.architecture.contractOrModelType && (
-                  <span
-                    style={{
-                      fontSize: '11px',
-                      color: 'var(--cyber-text-secondary)',
-                      fontFamily: 'monospace'
-                    }}
-                  >
-                    • {project.architecture.contractOrModelType}
+                  <span style={{ fontSize: '12px', color: 'var(--text-3)', fontFamily: 'Fira Code, monospace' }}>
+                    {project.architecture.contractOrModelType}
                   </span>
                 )}
               </div>
 
               <h2
+                className="display"
                 style={{
                   margin: 0,
-                  fontSize: 'clamp(20px, 3.2vw, 26px)',
-                  fontWeight: 900,
-                  color: '#FFFFFF',
-                  letterSpacing: '-0.5px'
+                  fontSize: 'clamp(20px, 2.8vw, 24px)',
+                  fontWeight: 700,
+                  color: 'var(--text-1)',
+                  letterSpacing: '-0.02em',
+                  lineHeight: 1.25
                 }}
               >
                 {project.title}
               </h2>
             </div>
+
+            <button
+              onClick={onClose}
+              style={{
+                width: '32px',
+                height: '32px',
+                borderRadius: '8px',
+                backgroundColor: 'var(--bg-surface)',
+                border: '1px solid var(--border)',
+                color: 'var(--text-2)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                cursor: 'pointer',
+                flexShrink: 0
+              }}
+              aria-label="Close modal"
+            >
+              <X size={16} />
+            </button>
           </div>
 
-          {/* Scrollable Body Content */}
+          {/* Scrollable Body */}
           <div
             style={{
-              padding: '24px',
+              padding: '22px 24px',
               overflowY: 'auto',
               flex: 1,
               display: 'flex',
@@ -200,29 +150,27 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
               gap: '20px'
             }}
           >
-            {/* Overview / Subtitle */}
-            <p style={{ margin: 0, fontSize: '15px', lineHeight: 1.6, color: 'var(--cyber-text-secondary)' }}>
+            <p style={{ margin: 0, fontSize: '16px', lineHeight: 1.6, color: 'var(--text-2)' }}>
               {project.summary}
             </p>
 
-            {/* Key Metrics Row */}
+            {/* Clean Neutral Metrics */}
             {project.metrics && project.metrics.length > 0 && (
-              <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '10px' }}>
                 {project.metrics.map((m, idx) => (
                   <div
                     key={idx}
                     style={{
-                      flex: '1 1 200px',
-                      padding: '10px 14px',
-                      borderRadius: '12px',
-                      backgroundColor: 'var(--cyber-inner-box)',
-                      border: '1px solid var(--cyber-border-subtle)'
+                      padding: '12px 14px',
+                      borderRadius: '10px',
+                      backgroundColor: 'var(--bg-surface)',
+                      border: '1px solid var(--border)'
                     }}
                   >
-                    <div style={{ fontSize: '18px', fontWeight: 900, color: domainColor }}>
+                    <div className="display" style={{ fontSize: '18px', fontWeight: 700, color: 'var(--text-1)' }}>
                       {m.value}
                     </div>
-                    <div style={{ fontSize: '11px', color: 'var(--cyber-text-muted)', fontWeight: 600 }}>
+                    <div style={{ fontSize: '12px', color: 'var(--text-3)', marginTop: '2px' }}>
                       {m.label}
                     </div>
                   </div>
@@ -230,76 +178,86 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
               </div>
             )}
 
-            {/* Problem & Solution Architecture Grid */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-              <div
-                style={{
-                  padding: '16px',
-                  borderRadius: '14px',
-                  backgroundColor: 'rgba(239, 68, 68, 0.06)',
-                  border: '1px solid rgba(239, 68, 68, 0.25)'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px', color: '#EF4444', fontWeight: 700, fontSize: '13px' }}>
-                  <span>The Problem</span>
-                </div>
-                <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'var(--cyber-text-secondary)' }}>
-                  {project.architecture.problem}
-                </p>
-              </div>
+            {/* Problem & Solution (Clean Neutral Cards) */}
+            {(project.architecture.problem || project.architecture.solution) && (
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '12px' }}>
+                {project.architecture.problem && (
+                  <div
+                    style={{
+                      padding: '16px',
+                      borderRadius: '10px',
+                      backgroundColor: 'var(--bg-surface)',
+                      border: '1px solid var(--border)'
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em',
+                        color: 'var(--text-3)',
+                        marginBottom: '6px'
+                      }}
+                    >
+                      Problem
+                    </div>
+                    <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: 'var(--text-2)' }}>
+                      {project.architecture.problem}
+                    </p>
+                  </div>
+                )}
 
-              <div
-                style={{
-                  padding: '16px',
-                  borderRadius: '14px',
-                  backgroundColor: 'rgba(16, 185, 129, 0.06)',
-                  border: '1px solid rgba(16, 185, 129, 0.25)'
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '8px', color: '#10B981', fontWeight: 700, fontSize: '13px' }}>
-                  <span>The Solution Architecture</span>
-                </div>
-                <p style={{ margin: 0, fontSize: '13px', lineHeight: 1.6, color: 'var(--cyber-text-secondary)' }}>
-                  {project.architecture.solution}
-                </p>
+                {project.architecture.solution && (
+                  <div
+                    style={{
+                      padding: '16px',
+                      borderRadius: '10px',
+                      backgroundColor: 'var(--bg-surface)',
+                      border: '1px solid var(--border)'
+                    }}
+                  >
+                    <div
+                      style={{
+                        fontSize: '11px',
+                        fontWeight: 600,
+                        textTransform: 'uppercase',
+                        letterSpacing: '0.06em',
+                        color: 'var(--accent)',
+                        marginBottom: '6px'
+                      }}
+                    >
+                      Architecture
+                    </div>
+                    <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: 'var(--text-2)' }}>
+                      {project.architecture.solution}
+                    </p>
+                  </div>
+                )}
               </div>
-            </div>
+            )}
 
             {/* Key Innovations */}
-            <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
-                <Cpu size={15} color={domainColor} />
-                <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 800, color: 'var(--cyber-text-primary)' }}>
-                  Key Innovations
-                </h4>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                {project.architecture.keyInnovations.map((item, i) => (
-                  <div key={i} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-                    <CheckCircle2 size={15} color={domainColor} style={{ flexShrink: 0, marginTop: '2px' }} />
-                    <span style={{ fontSize: '13px', color: 'var(--cyber-text-secondary)', lineHeight: 1.5 }}>
-                      {item}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Security Hardening if present */}
-            {project.architecture.securityOrPerfPatterns && project.architecture.securityOrPerfPatterns.length > 0 && (
+            {project.architecture.keyInnovations && project.architecture.keyInnovations.length > 0 && (
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px' }}>
-                  <Lock size={15} color="#10B981" />
-                  <h4 style={{ margin: 0, fontSize: '14px', fontWeight: 800, color: 'var(--cyber-text-primary)' }}>
-                    Security &amp; Hardening Patterns
-                  </h4>
+                <div
+                  style={{
+                    fontSize: '11px',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.06em',
+                    color: 'var(--text-3)',
+                    marginBottom: '10px'
+                  }}
+                >
+                  Key Highlights
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  {project.architecture.securityOrPerfPatterns.map((sec, i) => (
-                    <div key={i} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-                      <span style={{ color: '#10B981', fontWeight: 800, fontSize: '14px' }}>✓</span>
-                      <span style={{ fontSize: '13px', color: 'var(--cyber-text-secondary)', lineHeight: 1.5 }}>
-                        {sec}
+                  {project.architecture.keyInnovations.map((item, idx) => (
+                    <div key={idx} style={{ display: 'flex', alignItems: 'flex-start', gap: '8px' }}>
+                      <Check size={15} color="var(--accent)" style={{ flexShrink: 0, marginTop: '3px' }} />
+                      <span style={{ fontSize: '14px', lineHeight: 1.55, color: 'var(--text-2)' }}>
+                        {item}
                       </span>
                     </div>
                   ))}
@@ -307,113 +265,128 @@ export const ProjectDetailModal: React.FC<ProjectDetailModalProps> = ({ project,
               </div>
             )}
 
-            {/* Tech Stack Pills */}
-            <div>
-              <h4 style={{ margin: '0 0 10px 0', fontSize: '13px', fontWeight: 700, color: 'var(--cyber-text-muted)' }}>
-                Technologies Used:
-              </h4>
+            {/* Tech Stack */}
+            {project.tags.length > 0 && (
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
                 {project.tags.map((tag) => (
                   <span
                     key={tag}
                     style={{
-                      fontSize: '11px',
-                      padding: '4px 10px',
+                      fontSize: '12px',
+                      padding: '4px 9px',
                       borderRadius: '6px',
-                      backgroundColor: 'var(--cyber-inner-box)',
-                      border: '1px solid var(--cyber-border-subtle)',
-                      color: 'var(--cyber-text-primary)',
-                      fontFamily: 'monospace'
+                      backgroundColor: 'var(--bg-surface)',
+                      border: '1px solid var(--border)',
+                      color: 'var(--text-2)',
+                      fontFamily: 'Fira Code, monospace'
                     }}
                   >
                     {tag}
                   </span>
                 ))}
               </div>
-            </div>
+            )}
           </div>
 
-          {/* Modal Footer with Actions */}
+          {/* Clean Footer */}
           <div
             style={{
-              padding: '16px 24px',
-              borderTop: '1px solid var(--cyber-border-subtle)',
-              backgroundColor: 'var(--cyber-inner-box)',
+              padding: '14px 24px',
+              borderTop: '1px solid var(--border)',
+              backgroundColor: 'var(--bg-surface)',
               display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
               flexWrap: 'wrap',
-              gap: '12px'
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px'
             }}
           >
-            {project.githubUrl ? (
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}>
+              <Link
+                to={`/demos/${project.id}`}
+                onClick={onClose}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '8px',
-                  padding: '9px 18px',
-                  borderRadius: '10px',
-                  backgroundColor: 'transparent',
-                  border: '1px solid var(--cyber-border-subtle)',
-                  color: 'var(--cyber-text-primary)',
-                  fontWeight: 600,
+                  gap: '6px',
+                  padding: '8px 14px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--accent)',
+                  color: '#FFFFFF',
                   fontSize: '13px',
-                  textDecoration: 'none',
-                  transition: 'all 0.2s ease'
+                  fontWeight: 600,
+                  textDecoration: 'none'
                 }}
               >
-                <Github size={15} />
-                <span>Source Code</span>
-              </a>
-            ) : <div />}
+                <Play size={13} fill="#FFFFFF" />
+                <span>Watch Demo</span>
+              </Link>
 
-            <div style={{ display: 'flex', gap: '10px' }}>
-              {project.liveUrl && (
+              <Link
+                to={`/demos/${project.id}/live`}
+                onClick={onClose}
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  padding: '8px 12px',
+                  borderRadius: '8px',
+                  backgroundColor: 'var(--bg-card)',
+                  border: '1px solid var(--border)',
+                  color: 'var(--text-1)',
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  textDecoration: 'none'
+                }}
+              >
+                <ExternalLink size={13} />
+                <span>Live Preview</span>
+              </Link>
+
+              {githubHref && (
                 <a
-                  href={project.liveUrl}
+                  href={githubHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: '8px',
-                    padding: '9px 18px',
+                    gap: '6px',
+                    padding: '8px 12px',
                     borderRadius: '8px',
-                    backgroundColor: 'var(--accent)',
-                    color: '#FFFFFF',
-                    fontWeight: 600,
+                    backgroundColor: 'var(--bg-card)',
+                    border: '1px solid var(--border)',
+                    color: 'var(--text-1)',
                     fontSize: '13px',
+                    fontWeight: 500,
                     textDecoration: 'none'
                   }}
                 >
-                  <span>Live Demo</span>
-                  <ExternalLink size={14} />
+                  <Github size={13} />
+                  <span>Code</span>
                 </a>
               )}
-
-              <button
-                onClick={onClose}
-                style={{
-                  padding: '9px 18px',
-                  borderRadius: '10px',
-                  backgroundColor: 'var(--cyber-bg-card)',
-                  border: '1px solid var(--cyber-border-subtle)',
-                  color: 'var(--cyber-text-secondary)',
-                  fontWeight: 600,
-                  fontSize: '13px',
-                  cursor: 'pointer'
-                }}
-              >
-                Close
-              </button>
             </div>
+
+            <button
+              onClick={onClose}
+              style={{
+                padding: '8px 14px',
+                borderRadius: '8px',
+                backgroundColor: 'transparent',
+                border: '1px solid var(--border)',
+                color: 'var(--text-2)',
+                fontSize: '13px',
+                fontWeight: 500,
+                cursor: 'pointer'
+              }}
+            >
+              Close
+            </button>
           </div>
         </motion.div>
       </div>
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };

@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Play, Github, ExternalLink, Pencil } from 'lucide-react';
 import type { Project } from '../../types/content';
-import { extractYouTubeId, getYouTubeThumbnail } from '../../utils/youtube';
+import { resolveDemoMedia } from '../../utils/youtube';
 
 interface DemoCardProps {
   project: Project;
@@ -15,16 +15,19 @@ export const DemoCard: React.FC<DemoCardProps> = ({
   isEditMode = false,
   onEditProject
 }) => {
-  const youtubeId = extractYouTubeId(project.demo?.youtubeId || '');
-  const ytThumb = youtubeId ? getYouTubeThumbnail(youtubeId) : null;
-  const thumbnail = ytThumb || project.demo?.thumbnailUrl || project.image;
+  const [isHovered, setIsHovered] = useState(false);
+
+  const media = resolveDemoMedia(project.demo?.youtubeId || '');
+  const hasVideo = media.kind !== 'none';
+  const thumbnail = media.thumbnailUrl || project.demo?.thumbnailUrl || project.image;
   const duration = project.demo?.durationLabel || '1:30';
   const githubHref = project.links?.github || project.githubUrl;
-  const liveHref = project.links?.live || project.liveUrl;
 
   return (
     <article
       className="minimal-card"
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       style={{
         overflow: 'hidden',
         display: 'flex',
@@ -63,7 +66,7 @@ export const DemoCard: React.FC<DemoCardProps> = ({
         </button>
       )}
 
-      {/* Thumbnail Preview with Play Overlay */}
+      {/* Thumbnail Preview with Hover-to-Play */}
       <Link
         to={`/demos/${project.id}`}
         style={{
@@ -76,44 +79,78 @@ export const DemoCard: React.FC<DemoCardProps> = ({
           textDecoration: 'none'
         }}
       >
-        <img
-          src={thumbnail}
-          alt={project.title}
-          loading="lazy"
-          style={{
-            width: '100%',
-            height: '100%',
-            objectFit: 'cover',
-            display: 'block',
-            opacity: 0.85
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background: 'linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.65) 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
-          }}
-        >
-          <span
-            style={{
-              width: '48px',
-              height: '48px',
-              borderRadius: '50%',
-              backgroundColor: 'rgba(10, 10, 10, 0.8)',
-              border: '1px solid rgba(255, 255, 255, 0.25)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#FFFFFF'
-            }}
-          >
-            <Play size={18} fill="#FFFFFF" style={{ marginLeft: '2px' }} />
-          </span>
-        </div>
+        {isHovered && hasVideo ? (
+          media.kind === 'video' ? (
+            <video
+              src={media.getEmbedUrl({ autoplay: true, mute: true, loop: true, controls: false })}
+              autoPlay
+              muted
+              loop
+              playsInline
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                display: 'block',
+                pointerEvents: 'none'
+              }}
+            />
+          ) : (
+            <iframe
+              src={media.getEmbedUrl({ autoplay: true, mute: true, loop: true, controls: false })}
+              title={`${project.title} preview`}
+              allow="autoplay; encrypted-media"
+              style={{
+                width: '100%',
+                height: '100%',
+                border: 'none',
+                display: 'block',
+                pointerEvents: 'none'
+              }}
+            />
+          )
+        ) : (
+          <>
+            <img
+              src={thumbnail}
+              alt={project.title}
+              loading="lazy"
+              style={{
+                width: '100%',
+                height: '100%',
+                objectFit: 'cover',
+                display: 'block',
+                opacity: 0.88
+              }}
+            />
+            <div
+              style={{
+                position: 'absolute',
+                inset: 0,
+                background: 'linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.65) 100%)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+              }}
+            >
+              <span
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  borderRadius: '50%',
+                  backgroundColor: 'rgba(10, 10, 10, 0.82)',
+                  border: '1px solid rgba(255, 255, 255, 0.25)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#FFFFFF'
+                }}
+              >
+                <Play size={18} fill="#FFFFFF" style={{ marginLeft: '2px' }} />
+              </span>
+            </div>
+          </>
+        )}
 
         {/* Duration Pill */}
         <span
@@ -134,7 +171,7 @@ export const DemoCard: React.FC<DemoCardProps> = ({
         </span>
 
         {/* Video Status Indicator */}
-        {!youtubeId && (
+        {!hasVideo && (
           <span
             style={{
               position: 'absolute',
@@ -144,7 +181,7 @@ export const DemoCard: React.FC<DemoCardProps> = ({
               borderRadius: '4px',
               backgroundColor: 'rgba(10, 10, 10, 0.8)',
               border: '1px solid rgba(255, 255, 255, 0.15)',
-              color: '#94A3B8',
+              color: '#CBD5E1',
               fontSize: '10px',
               fontWeight: 500
             }}
@@ -170,7 +207,7 @@ export const DemoCard: React.FC<DemoCardProps> = ({
             className="display"
             style={{
               margin: '0 0 6px 0',
-              fontSize: '16px',
+              fontSize: '17px',
               fontWeight: 600,
               color: 'var(--text-1)',
               lineHeight: 1.35
@@ -181,7 +218,7 @@ export const DemoCard: React.FC<DemoCardProps> = ({
           <p
             style={{
               margin: 0,
-              fontSize: '13px',
+              fontSize: '15px',
               lineHeight: 1.55,
               color: 'var(--text-2)',
               display: '-webkit-box',
@@ -194,61 +231,78 @@ export const DemoCard: React.FC<DemoCardProps> = ({
           </p>
         </div>
 
-        {/* Tech Stack Tags (immediately visible for recruiters) */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '5px' }}>
-          {project.tags.slice(0, 5).map((tag) => (
-            <span
-              key={tag}
-              style={{
-                fontSize: '11px',
-                padding: '2px 7px',
-                borderRadius: '4px',
-                backgroundColor: 'var(--cyber-inner-box)',
-                border: '1px solid var(--border)',
-                color: 'var(--text-2)',
-                fontFamily: 'Fira Code, monospace'
-              }}
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+          {/* Tech Stack Tags */}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
+            {project.tags.slice(0, 4).map((tag) => (
+              <span
+                key={tag}
+                style={{
+                  fontSize: '11px',
+                  padding: '3px 8px',
+                  borderRadius: '4px',
+                  backgroundColor: 'var(--bg-surface)',
+                  border: '1px solid var(--border)',
+                  color: 'var(--text-2)',
+                  fontFamily: 'Fira Code, monospace'
+                }}
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
 
-        {/* Links Beneath */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            paddingTop: '12px',
-            borderTop: '1px solid var(--border)'
-          }}
-        >
-          <Link
-            to={`/demos/${project.id}`}
+          {/* Card Footer Actions */}
+          <div
             style={{
-              display: 'inline-flex',
+              display: 'flex',
               alignItems: 'center',
-              gap: '6px',
-              padding: '6px 12px',
-              borderRadius: '6px',
-              backgroundColor: 'var(--accent)',
-              color: '#FFFFFF',
-              fontSize: '12px',
-              fontWeight: 600,
-              textDecoration: 'none'
+              justifyContent: 'space-between',
+              paddingTop: '12px',
+              borderTop: '1px solid var(--border)'
             }}
           >
-            <Play size={12} />
-            <span>Watch Demo</span>
-          </Link>
+            <Link
+              to={`/demos/${project.id}`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 12px',
+                borderRadius: '8px',
+                backgroundColor: 'var(--accent)',
+                fontSize: '13px',
+                fontWeight: 600,
+                color: '#FFFFFF',
+                textDecoration: 'none'
+              }}
+            >
+              <Play size={13} fill="#FFFFFF" />
+              <span>Watch Demo</span>
+            </Link>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {liveHref && (
-              <a
-                href={liveHref}
-                target="_blank"
-                rel="noopener noreferrer"
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              {githubHref && (
+                <a
+                  href={githubHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '4px',
+                    fontSize: '12px',
+                    color: 'var(--text-2)',
+                    textDecoration: 'none'
+                  }}
+                  title="GitHub Repository"
+                >
+                  <Github size={14} />
+                  <span>Code</span>
+                </a>
+              )}
+              <Link
+                to={`/demos/${project.id}/live`}
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
@@ -257,29 +311,12 @@ export const DemoCard: React.FC<DemoCardProps> = ({
                   color: 'var(--text-2)',
                   textDecoration: 'none'
                 }}
+                title="Live Demo Preview"
               >
-                <ExternalLink size={13} />
+                <ExternalLink size={14} />
                 <span>Live</span>
-              </a>
-            )}
-            {githubHref && (
-              <a
-                href={githubHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '4px',
-                  fontSize: '12px',
-                  color: 'var(--text-2)',
-                  textDecoration: 'none'
-                }}
-              >
-                <Github size={13} />
-                <span>GitHub</span>
-              </a>
-            )}
+              </Link>
+            </div>
           </div>
         </div>
       </div>

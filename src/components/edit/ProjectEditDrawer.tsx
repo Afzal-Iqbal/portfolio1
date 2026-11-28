@@ -65,7 +65,7 @@ export const ProjectEditDrawer: React.FC<ProjectEditDrawerProps> = ({
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanYoutubeId = extractYouTubeId(youtubeInput);
+    const cleanMediaInput = extractYouTubeId(youtubeInput) || youtubeInput.trim();
     const nextTitle = title.trim() || project.title || 'Untitled Project';
     const updated: Project = {
       ...project,
@@ -84,7 +84,7 @@ export const ProjectEditDrawer: React.FC<ProjectEditDrawerProps> = ({
         live: liveUrl.trim() || null
       },
       demo: {
-        youtubeId: cleanYoutubeId,
+        youtubeId: cleanMediaInput,
         durationLabel: durationLabel.trim() || '1:30',
         thumbnailUrl: project.demo?.thumbnailUrl ?? project.image,
         description: demoDescription.trim() || summary.trim(),
@@ -231,12 +231,12 @@ export const ProjectEditDrawer: React.FC<ProjectEditDrawerProps> = ({
 
           <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '10px' }}>
             <div>
-              <label style={labelStyle}>Unlisted YouTube URL or ID</label>
+              <label style={labelStyle}>Demo Video URL (YouTube, Drive, Loom, MP4)</label>
               <input
                 type="text"
                 value={youtubeInput}
                 onChange={(e) => setYoutubeInput(e.target.value)}
-                placeholder="https://youtu.be/... or ID"
+                placeholder="https://youtu.be/... or video URL"
                 style={inputStyle}
               />
             </div>

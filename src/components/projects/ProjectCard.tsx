@@ -1,7 +1,8 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Github, ArrowUpRight, Play, Pencil } from 'lucide-react';
+import { Github, ArrowUpRight, Play, Pencil, ExternalLink } from 'lucide-react';
 import type { Project } from '../../types/content';
+import { resolveDemoMedia } from '../../utils/youtube';
 
 interface ProjectCardProps {
   project: Project;
@@ -24,8 +25,8 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   onEditProject
 }) => {
   const domain = DOMAIN_META[project.domain] || DOMAIN_META.fullstack;
-  const primaryMetric = project.metrics && project.metrics.length > 0 ? project.metrics[0] : null;
   const githubHref = project.links?.github || project.githubUrl;
+  const hasDemoVideo = resolveDemoMedia(project.demo?.youtubeId || '').kind !== 'none';
 
   return (
     <article
@@ -38,7 +39,6 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
       }}
       onClick={() => onSelectProject(project)}
     >
-      {/* Edit Button in ?edit=1 mode */}
       {isEditMode && onEditProject && (
         <button
           onClick={(e) => {
@@ -69,7 +69,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         </button>
       )}
 
-      {/* Card Body */}
+      {/* Minimalist Card Body */}
       <div
         style={{
           padding: '22px',
@@ -105,15 +105,22 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
               {domain.label}
             </span>
 
-            {project.featured && !isEditMode && (
+            {hasDemoVideo && !isEditMode && (
               <span
                 style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '4px',
                   fontSize: '11px',
-                  fontWeight: 500,
-                  color: 'var(--text-3)'
+                  fontWeight: 600,
+                  padding: '3px 8px',
+                  borderRadius: '9999px',
+                  backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                  color: '#10B981'
                 }}
               >
-                Featured
+                <Play size={10} fill="#10B981" />
+                <span>Demo Ready</span>
               </span>
             )}
           </div>
@@ -121,27 +128,16 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           <h3
             className="display"
             style={{
-              margin: '0 0 4px 0',
-              fontSize: '17px',
-              fontWeight: 600,
+              margin: '0 0 8px 0',
+              fontSize: '18px',
+              fontWeight: 700,
               color: 'var(--text-1)',
-              lineHeight: 1.35,
+              lineHeight: 1.3,
               letterSpacing: '-0.01em'
             }}
           >
             {project.title}
           </h3>
-
-          <p
-            style={{
-              margin: '0 0 10px 0',
-              fontSize: '13px',
-              color: 'var(--text-3)',
-              fontWeight: 500
-            }}
-          >
-            {project.subtitle}
-          </p>
 
           <p
             style={{
@@ -159,26 +155,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           </p>
         </div>
 
-        {/* Impact Metric (subtle inline line) */}
-        {primaryMetric && (
-          <div
-            style={{
-              fontSize: '12px',
-              color: 'var(--text-2)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '6px'
-            }}
-          >
-            <span style={{ fontWeight: 600, color: 'var(--text-1)' }}>{primaryMetric.value}</span>
-            <span style={{ color: 'var(--text-3)' }}>·</span>
-            <span>{primaryMetric.label}</span>
-          </div>
-        )}
-
-        {/* Tech Stack Tags */}
+        {/* Compact Tech Tags (Max 3) */}
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-          {project.tags.slice(0, 5).map((tag) => (
+          {project.tags.slice(0, 3).map((tag) => (
             <span
               key={tag}
               style={{
@@ -188,34 +167,33 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                 backgroundColor: 'var(--cyber-inner-box)',
                 border: '1px solid var(--border)',
                 color: 'var(--text-2)',
-                fontFamily: 'Fira Code, monospace',
-                fontWeight: 400
+                fontFamily: 'Fira Code, monospace'
               }}
             >
               {tag}
             </span>
           ))}
-          {project.tags.length > 5 && (
+          {project.tags.length > 3 && (
             <span
               style={{
                 fontSize: '11px',
-                padding: '3px 7px',
-                borderRadius: 'var(--radius-pill)',
+                padding: '3px 6px',
                 color: 'var(--text-3)',
                 fontFamily: 'Fira Code, monospace'
               }}
             >
-              +{project.tags.length - 5}
+              +{project.tags.length - 3}
             </span>
           )}
         </div>
 
-        {/* Footer Actions */}
+        {/* Footer Actions (Highlighted Demo CTA) */}
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
+            gap: '8px',
             paddingTop: '14px',
             borderTop: '1px solid var(--border)'
           }}
@@ -228,21 +206,42 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '5px',
-                padding: '5px 10px',
-                borderRadius: '6px',
-                backgroundColor: 'var(--accent-dim)',
-                color: 'var(--accent)',
+                padding: '6px 12px',
+                borderRadius: '7px',
+                backgroundColor: 'var(--accent)',
+                color: '#FFFFFF',
                 fontSize: '12px',
                 fontWeight: 600,
                 textDecoration: 'none',
                 transition: 'opacity 0.15s ease'
               }}
-              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.85'; }}
+              onMouseEnter={(e) => { e.currentTarget.style.opacity = '0.9'; }}
               onMouseLeave={(e) => { e.currentTarget.style.opacity = '1'; }}
               title="Watch Video Demo"
             >
-              <Play size={12} />
+              <Play size={12} fill="#FFFFFF" />
               <span>Demo</span>
+            </Link>
+
+            <Link
+              to={`/demos/${project.id}/live`}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '4px',
+                padding: '6px 10px',
+                borderRadius: '7px',
+                backgroundColor: 'transparent',
+                border: '1px solid var(--border)',
+                color: 'var(--text-2)',
+                fontSize: '12px',
+                fontWeight: 500,
+                textDecoration: 'none'
+              }}
+              title="Live Demo Preview"
+            >
+              <ExternalLink size={12} />
+              <span>Live</span>
             </Link>
 
             {githubHref && (
@@ -253,28 +252,19 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: '5px',
-                  padding: '5px 10px',
-                  borderRadius: '6px',
+                  gap: '4px',
+                  padding: '6px 10px',
+                  borderRadius: '7px',
                   backgroundColor: 'transparent',
                   border: '1px solid var(--border)',
                   color: 'var(--text-2)',
                   fontSize: '12px',
                   fontWeight: 500,
-                  textDecoration: 'none',
-                  transition: 'color 0.15s ease, border-color 0.15s ease'
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = 'var(--text-1)';
-                  e.currentTarget.style.borderColor = 'var(--border-hover)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = 'var(--text-2)';
-                  e.currentTarget.style.borderColor = 'var(--border)';
+                  textDecoration: 'none'
                 }}
                 title="View Source on GitHub"
               >
-                <Github size={13} />
+                <Github size={12} />
                 <span>Code</span>
               </a>
             )}
@@ -285,21 +275,18 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '4px',
-              padding: '5px 8px',
-              borderRadius: '6px',
+              gap: '3px',
+              padding: '6px 4px',
               backgroundColor: 'transparent',
               border: 'none',
               color: 'var(--text-2)',
               fontSize: '12px',
               fontWeight: 500,
-              cursor: 'pointer',
-              transition: 'color 0.15s ease'
+              cursor: 'pointer'
             }}
-            onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--text-1)'; }}
-            onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--text-2)'; }}
+            title="View Architecture Details"
           >
-            <span>Architecture</span>
+            <span>Details</span>
             <ArrowUpRight size={13} />
           </button>
         </div>
